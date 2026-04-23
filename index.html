@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> RPL 2026</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+scroll-behavior:smooth;
+}
+
+body{
+font-family:'Poppins', sans-serif;
+background:#f5f5f5;
+overflow-x:hidden;
+opacity:0;
+transition:.7s;
+}
+
+/* ===== NAVBAR ===== */
+.navbar{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+padding:15px 30px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:rgba(255,255,255,.95);
+z-index:999;
+transition:.3s;
+}
+
+.navbar.scrolled{
+box-shadow:0 5px 20px rgba(0,0,0,.15);
+}
+
+.logo{
+font-size:25px;
+font-weight:bold;
+background:linear-gradient(45deg, #f20f0f, #4ecdc4);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+background-clip:text;
+}
+
+.nav-links{
+display:flex;
+gap:20px;
+list-style:none;
+}
+
+.nav-links a{
+text-decoration:none;
+color:#333;
+font-weight:bold;
+position:relative;
+background:linear-gradient(45deg, #f20f0f, #4ecdc4);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+background-clip:text;
+}
+
+.nav-links a::after{
+content:"";
+position:absolute;
+left:0;
+bottom:-3px;
+width:0%;
+height:2px;
+background:#f20f0f;
+transition:.3s;
+}
+
+.nav-links a:hover::after{
+width:100%;
+}
+
+/* ===== HERO ===== */
+.hero{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+color:#fff;
+background:
+linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),
+url('img/kelas4.jpeg') center/cover;
+}
+
+.smoke-particle {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 50%;
+  background: rgba(200, 200, 200, 0.4);
+  animation: fadeOut 1s ease-out forwards;
+}
+
+@keyframes fadeOut {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+.penalty-game{
+  text-align:center;
+  margin:60px auto;
+  max-width:600px;
+}
+
+.game-title{
+  font-size:28px;
+  margin-bottom:10px;
+  background:linear-gradient(45deg, #f20f0f, #4ecdc4);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.score-display{
+  font-size:20px;
+  margin-bottom:20px;
+  color:#333;
+}
+
+.goal-area{
+  width:100%;
+  height:300px;
+  margin:20px auto;
+  background:linear-gradient(135deg, #27ae60 0%, #2ecc71 50%, #27ae60 100%); /* HIJAU GRASS */
+  border-radius:20px;
+  position:relative;
+  overflow:hidden;
+  border:8px solid #34495e;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+  position:relative;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  10%, 30%, 50%, 70%, 90% { 
+    transform: translateX(-8px) translateY(-2px); 
+  }
+  20%, 40%, 60%, 80% { 
+    transform: translateX(8px) translateY(2px); 
+  }
+}
+
+.goal-net{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:100%;
+  background:
+    linear-gradient(90deg, transparent 48%, rgba(255,255,255,.1) 50%, transparent 52%),
+    linear-gradient(90deg, transparent 23%, rgba(255,255,255,.1) 25%, transparent 27%),
+    linear-gradient(90deg, transparent 73%, rgba(255,255,255,.1) 75%, transparent 77%),
+    repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,.05) 40px, rgba(255,255,255,.05) 42px);
+  pointer-events:none;
+}
+
+.goal-post-left,
+.goal-post-right{
+  position:absolute;
+  top:20px;
+  width:20px;
+  height:200px;
+  background:#fff;
+  border-radius:10px 10px 0 0;
+  box-shadow:0 0 10px rgba(0,0,0,.5);
+}
+
+.goal-post-left{left:10px;}
+.goal-post-right{right:10px;}
+
+.goal-crossbar{
+  position:absolute;
+  top:20px;
+  left:20px;
+  right:20px;
+  height:20px;
+  background:#fff;
+  border-radius:10px 10px 0 0;
+  box-shadow:0 0 10px rgba(0,0,0,.5);
+}
+
+#keeper{
+  position:absolute;
+  bottom:30px;
+  left:50%;
+  transform:translateX(-50%);
+  width:70px;
+  height:90px;
+  transition:all .4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  z-index:3;
+}
+
+/* ANIMASI LOMPATAN KIPER */
+@keyframes keeperJump {
+  0% {
+    bottom: 30px;
+    transform: translateX(-50%) scale(1);
+  }
+  30% {
+    bottom: 120px;
+    transform: translateX(-50%) scale(1.15);
+  }
+  50% {
+    bottom: 150px;
+    transform: translateX(-50%) scale(1.2);
+  }
+  70% {
+    bottom: 130px;
+    transform: translateX(-50%) scale(1.15);
+  }
+  100% {
+    bottom: 30px;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+.keeper.jumping {
+  animation: keeperJump 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.keeper-head{
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:45px;
+  height:45px;
+  border-radius:50%;
+  overflow:hidden;
+  border:4px solid #f39c12;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+
+#keeperImg{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transform:scale(2.0);
+  transform-origin:center top;
+}
+
+
+.keeper-body{
+  position:absolute;
+  top:38px;
+  left:50%;
+  transform:translateX(-50%);
+  width:50px;
+  height:50px;
+  background:#3498db;
+  border-radius:40px 40px 20px 20px;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+
+.keeper-arms{
+  position:absolute;
+  top:45px;
+  left:50%;
+  transform:translateX(-50%);
+  width:65px;
+  height:20px;
+}
+
+.keeper-arm-left,
+.keeper-arm-right{
+  position:absolute;
+  width:22px;
+  height:32px;
+  background:#3498db;
+  border-radius:20px;
+  top:0;
+}
+
+.keeper-arm-left{left:-25px; transform-origin:right center;}
+.keeper-arm-right{right:-25px; transform-origin:left center;}
+
+/* Efek lompatan tangan */
+.keeper-arm-left.jump-left {
+  transform: rotate(-60deg) translateY(-20px) scale(1.1);
+}
+
+.keeper-arm-right.jump-right {
+  transform: rotate(60deg) translateY(-20px) scale(1.1);
+}
+
+.keeper-arm-left.jump-center {
+  transform: rotate(-30deg) translateY(-25px) scale(1.1);
+}
+
+.keeper-arm-right.jump-center {
+  transform: rotate(30deg) translateY(-25px) scale(1.1);
+}
+
+#ball{
+  position:absolute;
+  bottom:15px;
+  left:50%;
+  transform:translateX(-50%);
+  width:26px;
+  height:28px;
+  background:radial-gradient(circle at 30% 30%, #fff 10%, #000 40%, #333 70%);
+  border-radius:50%;
+  box-shadow:
+    inset -8px -8px 12px rgba(0,0,0,.3),
+    0 4px 12px rgba(0,0,0,.4);
+  transition:all .6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  z-index:2;
+}
+
+.ball-glow{
+  position:absolute;
+  top:2px;
+  left:4px;
+  width:8px;
+  height:8px;
+  background:#fff;
+  border-radius:50%;
+  opacity:.8;
+}
+
+.controls{
+  margin-top:25px;
+}
+
+.controls button{
+  padding:15px 25px;
+  margin:8px;
+  border:none;
+  border-radius:50px;
+  cursor:pointer;
+  background:linear-gradient(45deg, #f20f0f, #4ecdc4);
+  color:#fff;
+  font-weight:600;
+  font-size:16px;
+  box-shadow:0 6px 20px rgba(242,15,15,.4);
+  transition:all .3s;
+  min-width:100px;
+}
+
+.controls button:hover{
+  transform:translateY(-3px) scale(1.05);
+  box-shadow:0 10px 25px rgba(242,15,15,.6);
+}
+
+.controls button:active{
+  transform:translateY(-1px);
+}
+
+.hero h1{
+font-size:70px;
+margin-bottom:15px;
+text-shadow:0 0 20px rgba(255,255,255,.4);
+background:linear-gradient(45deg, #f20f0f, #4ecdc4);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+background-clip:text;
+}
+
+.subtitle{
+font-size:22px;
+border-right:3px solid #fff;
+padding-right:8px;
+white-space:nowrap;
+overflow:hidden;
+background:linear-gradient(45deg, #f20f0f, #4ecdc4);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+background-clip:text;
+background-clip:text;
+}
+
+/* ===== SECTION ===== */
+.section{
+max-width:1200px;
+margin:auto;
+padding:80px 20px;
+}
+
+.section h2{
+text-align:center;
+font-size:40px;
+margin-bottom:40px;
+background:linear-gradient(45deg, #f20f0f, #4ecdc4);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+background-clip:text;
+}
+
+/* ===== WALI ===== */
+.wali-card{
+max-width:320px;
+margin:auto;
+background:linear-gradient(45deg,#f6f6f7,#e8dfe2);
+padding:30px;
+border-radius:20px;
+text-align:center;
+color:#fff;
+box-shadow:0 10px 25px rgba(0,0,0,.15);
+transition:.3s;
+}
+
+.wali-card:hover{
+transform:translateY(-6px) scale(1.02);
+box-shadow:0 0 25px rgba(242,15,15,.3);
+}
+
+.wali-card h3{
+background:linear-gradient(45deg, #f20f0f, #4ecdc4);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+background-clip:text;
+margin-bottom:10px;
+}
+
+.wali-container{
+  display:flex;
+  gap:30px;
+  align-items:center;
+  background:#f9f9f9;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,.1);
+  flex-wrap:wrap;
+}
+
+.wali-img img{
+  width:100%;
+  max-width:250px;
+  border-radius:15px;
+}
+
+.wali-text{
+  flex:1;
+}
+
+.wali-label{
+  font-size:12px;
+  letter-spacing:2px;
+  color:#777;
+}
+
+.wali-text h2{
+  font-size:32px;
+  margin:10px 0;
+}
+
+.wali-desc{
+  color:#555;
+  margin-bottom:15px;
+}
+
+.wali-text h3{
+  font-weight:600;
+}
+
+
+.wali-img{
+width:200px;
+height:250px;
+margin:auto;
+background:linear-gradient(45deg,#f20f0f,#4ecdc4);
+border-radius:15px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:60px;
+font-weight:bold;
+margin-bottom:15px;
+}
+
+/* ===== MEMBER ===== */
+.members-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+margin-top:30px;
+}
+
+.member-card{
+  background:#fff;
+  padding:20px;
+  border-radius:15px;
+  text-align:center;
+  box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+.member-name{
+  font-weight:600;
+  margin-top:10px;
+}
+
+.member-ig{
+  font-size:13px;
+  color:#f70505;
+}
+
+.member-card:hover{
+transform:translateY(-8px) scale(1.03);
+box-shadow:0 0 25px rgba(242,15,15,.25);
+}
+
+.member-img{
+width:120px;
+height:150px;
+margin:auto;
+background:linear-gradient(45deg,#f20f0f,#4ecdc4);
+border-radius:15px;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:40px;
+font-weight:bold;
+color:#fff;
+margin-bottom:10px;
+}
+
+
+
+.member-card:hover .insta-popup{
+opacity:1;
+transform:translateY(0);
+}
+
+/* ===== MOMENTS ===== */
+.moments-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+gap:20px;
+}
+
+.moment-card{
+height:250px;
+overflow:hidden;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,.1);
+background:#fff;
+transition:.4s;
+}
+
+.moment-card:hover{
+transform:scale(1.03);
+box-shadow:0 0 25px rgba(0,0,0,.2);
+}
+
+.moment-card img,
+.moment-card video{
+width:100%;
+height:100%;
+object-fit:cover;
+transition:.5s;
+filter:grayscale(100%);
+}
+
+.moment-card:hover img,
+.moment-card:hover video{
+transform:scale(1.08);
+filter:grayscale(0%);
+}
+
+/* ===== PAGINATION ===== */
+.pagination{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:8px;
+flex-wrap:wrap;
+margin-top:35px;
+}
+
+.page-btn{
+padding:10px 16px;
+border:none;
+background:#eee;
+border-radius:30px;
+cursor:pointer;
+font-weight:bold;
+transition:.3s;
+color:#333;
+}
+
+.page-btn:hover{
+background:#f20f0f;
+color:#fff;
+transform:scale(1.08);
+}
+
+.page-btn.active{
+background:#111;
+color:#fff;
+width:42px;
+height:42px;
+border-radius:50%;
+}
+
+/* ===== MUSIC ===== */
+.audio-player{
+position:fixed;
+right:20px;
+bottom:20px;
+z-index:999;
+}
+
+.audio-btn{
+width:60px;
+height:60px;
+border:none;
+border-radius:50%;
+background:#f20f0f;
+color:#fff;
+font-size:22px;
+cursor:pointer;
+box-shadow:0 0 15px rgba(242,15,15,.5);
+}
+
+.member-img{
+width:120px;
+height:150px;
+margin:auto;
+border-radius:15px;
+overflow:hidden;
+background:#e00000;
+}
+
+.member-img img{
+width:100%;
+height:100%;
+object-fit:cover;
+display:block;
+
+/* nutup pinggir putih */
+transform:scale(1.06);
+
+/* tajamin */
+filter:contrast(1.03) saturate(1.02);
+}
+
+/* ===== ANIMASI MASUK ===== */
+@keyframes fadeUp{
+from{opacity:0;transform:translateY(30px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+
+.reveal{
+  opacity:0;
+  transform:translateY(40px);
+  transition:all .6s ease;
+}
+
+.reveal.active{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+.hero h1{font-size:45px;}
+.subtitle{font-size:16px;}
+.section h2{font-size:30px;}
+.nav-links{gap:10px;font-size:14px;}
+.penalty-game{max-width:100%;}
+.controls button{padding:12px 20px; font-size:14px; min-width:80px;}
+.goal-area{height:250px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<nav class="navbar" id="navbar">
+<div class="logo">ALUMNI RPL 2026</div>
+<ul class="nav-links">
+<li><a href="#home">Beranda</a></li>
+<li><a href="#members">Anggota</a></li>
+<li><a href="#moments">Moment</a></li>
+</ul>
+</nav>
+
+<section class="hero" id="home">
+<h1>ALUMNI RPL 2026</h1>
+<div class="subtitle" id="typing"></div>
+</section>
+
+<section class="section" id="members">
+
+<h2>Wali Kelas</h2>
+
+<div class="wali-container reveal">
+  <div class="wali-img">
+    <img src="img/bu desi.jpeg" alt="wali">
+  </div>
+
+  <div class="wali-text">
+    <p class="wali-label">OUR TEACHER</p>
+    <h2>BEST TEACHER!</h2>
+    <p class="wali-desc">
+      Dari sini kita belajar, bahwa kebersamaan bukan sekedar tinggal di tempat yang sama, tetapi merasakan, menjaga, dan melindungi satu sama lain.
+    </p>
+    <h3>Desi Atmayasari S.Pd</h3>
+    <span>Wali Kelas XII RPL</span>
+  </div>
+</div>
+
+<h2 style="margin-top:60px;">Anggota</h2>
+<div class="members-grid" id="membersGrid"></div>
+
+</section>
+
+<!-- MINI GAME PENALTY - DIPOSISIKAN SEBELUM MOMENTS -->
+<div class="penalty-game reveal" id="penaltyGame">
+  <h2 class="game-title">Mini Game</h2>
+  <p class="score-display">Skor: <span id="goalScore">0</span></p>
+
+  <div class="goal-area">
+    <!-- JARING GAWANG -->
+    <div class="goal-net"></div>
+    
+    <!-- TIANG GAWANG -->
+    <div class="goal-post-left"></div>
+    <div class="goal-post-right"></div>
+    <div class="goal-crossbar"></div>
+
+    <!-- KIPER STICKMAN -->
+    <div class="keeper" id="keeper">
+      <div class="keeper-head">
+        <img id="keeperImg" src="">
+      </div>
+      <div class="keeper-body"></div>
+      <div class="keeper-arms">
+        <div class="keeper-arm-left"></div>
+        <div class="keeper-arm-right"></div>
+      </div>
+    </div>
+
+    <!-- BOLA -->
+    <div class="ball" id="ball">
+      <div class="ball-glow"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="shoot('left')">← KIRI</button>
+    <button onclick="shoot('center')">TENGAH</button>
+    <button onclick="shoot('right')">KANAN →</button>
+  </div>
+</div>
+
+<section class="section" id="moments">
+<h2>Moment</h2>
+<div class="moments-grid" id="momentsGrid"></div>
+<div class="pagination" id="pagination"></div>
+</section>
+
+<div class="audio-player">
+<button class="audio-btn" id="musicBtn">🎵</button>
+  <audio id="music" loop>
+    <source src="music/tujuh_belas.mp3" type="audio/mpeg">
+  </audio>
+</div>
+
+<script>
+document.body.style.opacity="1";
+
+/* CURSOR */
+const cursor=document.getElementById("cursor");
+document.addEventListener("mousemove",e=>{
+cursor.style.left=e.clientX+"px";
+cursor.style.top=e.clientY+"px";
+});
+
+/* NAVBAR */
+const navbar=document.getElementById("navbar");
+window.addEventListener("scroll",()=>{
+navbar.classList.toggle("scrolled",window.scrollY>50);
+});
+
+/* TYPING */
+const typing=document.getElementById("typing");
+const texts=[
+"SELAMAT DATANG DI WEBSITE ALUMNI RPL 2026",
+"SMK NEGERI 1 PANDEGLANG",
+"ALUMNI RPL ANGKATAN 60, TAHUN 2026"
+];
+let txt=0,char=0;
+
+function ketik(){
+typing.innerHTML="";
+let current=texts[txt];
+
+let loop=setInterval(()=>{
+typing.innerHTML+=current.charAt(char);
+char++;
+
+if(char>=current.length){
+clearInterval(loop);
+setTimeout(()=>{
+char=0;
+txt=(txt+1)%texts.length;
+ketik();
+},2000);
+}
+},80);
+}
+ketik();
+
+/* MEMBER */
+const members = [
+{nama:"ACHMAD IBNU", ig:"achmdibnu_", img:"img/ibnu.JPG"},
+{nama:"ADLY LUTHFAN", ig:"sari_d", img:"img/adly.JPG"},
+{nama:"AHMAD FADLI TAMAM", ig:"budi_s", img:"img/fadli.JPG"},
+{nama:"AHMAD RUYANI", ig:"dewi_r", img:"img/ruyani.JPG"},
+{nama:"ALI ALKAUTSAR", ig:"agus_p", img:"img/ali.JPG"},
+{nama:"BINTANG MAHAPUTERA", ig:"rina_k", img:"img/bintang.JPG"},
+{nama:"DIKA SASTRA WIJAYA", ig:"hendra_m", img:"img/dika.JPG"},
+{nama:"FARREL DWANGGA SANDY", ig:"maya_l", img:"img/farrel.JPG"},
+{nama:"FIRMANSYAH", ig:"doni_w", img:"img/firman.JPG"},
+{nama:"HAFIDZ ANSHARI", ig:"lina_t", img:"img/apid.JPG"},
+{nama:"HALIMATUSYADIAH", ig:"fajar_h", img:"img/halimah.JPG"},
+{nama:"HOLIS HURIYAH", ig:"nita_y", img:"img/holis.JPG"},
+{nama:"KAMILAH DEWI", ig:"eko_b", img:"img/kamilah.JPG"},
+{nama:"KAY QUEENA GIFTARIN", ig:"siti_n", img:"img/kay.JPG"},
+{nama:"M. DIRLY PRATAMA", ig:"rudi_g", img:"img/dirly.JPG"},
+{nama:"MAESTI INDRIA HERIYAWATI", ig:"tina_z", img:"img/maesti.JPG"},
+{nama:"MUHAMAD MIFTAH FAUZI", ig:"andi_s", img:"img/fauzi.JPG"},
+{nama:"MUHAMAD NURYUSUF MUZHAQKI", ig:"rani_p", img:"img/eki.JPG"},
+{nama:"MUHAMAD RAFAEL RIBASSISTAZART", ig:"bayu_k", img:"img/el.JPG"},
+{nama:"MUHAMMAD ARBIANSYAH GUNAWAN", ig:"laras_m", img:"img/arbi.JPG"},
+{nama:"MUHAMMAD RAKHA AULIYA RAHMAN", ig:"gilang_r", img:"img/raka.JPG"},
+{nama:"PAJRI", ig:"sinta_d", img:"img/pajri.JPG"},
+{nama:"PUTRA RIZKY MAULANA", ig:"arif_h", img:"img/putra.JPG"},
+{nama:"RADIT FAHRIZKI", ig:"vina_s", img:"img/radit.JPG"},
+{nama:"RASYA PUTRA PALENI", ig:"dedi_p", img:"img/rasya.JPG"},
+{nama:"RESA", ig:"citra_w", img:"img/resa.JPG"},
+{nama:"RIDHO FIRMANSYAH", ig:"fikri_a", img:"img/ridho.JPG"},
+{nama:"RISA FEBRIANTI", ig:"dewi_k", img:"img/risa.JPG"},
+{nama:"SAFITRI", ig:"ricky_b", img:"img/safitri.JPG"},
+{nama:"SEPTYA RAMADHANI ATMAJA", ig:"nadia_t", img:"img/septi.JPG"},
+{nama:"SITI NURHANA", ig:"joko_s", img:"img/hana.JPG"},
+{nama:"SULTHON FAWWAZ FADHLULLAH", ig:"lia_r", img:"img/uton.JPG"},
+{nama:"YUNSA ALPI SAHRIN", ig:"maman_g", img:"img/yunsa.JPG"}
+];
+
+const membersGrid=document.getElementById("membersGrid");
+
+members.forEach(m=>{
+membersGrid.innerHTML+=`
+<div class="member-card reveal">
+  <div class="member-img">
+    <img src="${m.img}" alt="${m.nama}">
+  </div>
+  <div class="member-name">${m.nama}</div>
+  <div class="member-ig">@${m.ig}</div>
+</div>
+`;
+});
+
+/* MOMENTS */
+const momentsGrid=document.getElementById("momentsGrid");
+const pagination=document.getElementById("pagination");
+
+const pages = [
+[
+"video",
+"img/m1.jpeg",
+"img/m2.jpeg",
+"img/m3.jpeg",
+"img/m4.jpeg",
+"img/m5.jpeg"
+],
+[
+"video",
+"img/m6.jpeg",
+"img/m7.jpeg",
+"img/m8.jpeg",
+"img/m9.jpeg",
+"img/m10.jpeg"
+],
+[
+"video",
+"img/m11.jpeg",
+"img/m12.jpeg",
+"img/m13.jpeg",
+"img/m14.jpeg",
+"img/m15.jpeg"
+],
+[
+"video",
+"img/m16.jpeg",
+"img/m17.jpeg",
+"img/m18.jpeg",
+"img/m19.jpeg",
+"img/m20.jpeg"
+],
+[
+"video",
+"img/m21.jpeg",
+"img/m22.jpeg",
+"img/m23.jpeg",
+"img/m24.jpeg",
+"img/m25.jpeg"
+],
+[
+"video",
+"img/m26.jpeg",
+"img/m27.jpeg",
+"img/m28.jpeg",
+"img/m29.jpeg",
+"img/m30.jpeg"
+],
+[
+"video",
+"img/m31.jpeg",
+"img/m32.jpeg",
+"img/m33.jpeg",
+"img/m34.jpeg",
+"img/m35.jpeg"
+],
+[
+"video",
+"img/m36.jpeg",
+"img/m37.jpeg",
+"img/m38.jpeg",
+"img/m39.jpeg",
+"img/m40.jpeg"
+],
+[
+"video",
+"img/m41.jpeg",
+"img/m42.jpeg",
+"img/m43.jpeg",
+"img/m44.jpeg",
+"img/m45.jpeg"
+],
+[
+"video",
+"img/m46.jpeg",
+"img/m47.jpeg",
+"img/m48.jpeg",
+"img/m49.jpeg",
+"img/m50.jpeg"
+]
+];
+let currentPage=1;
+
+function loadPage(page){
+momentsGrid.innerHTML="";
+pages[page-1].forEach(item=>{
+if(item=="video"){
+momentsGrid.innerHTML+=`
+<div class="moment-card">
+<video controls>
+<source src="vidio/kelas1.mp4">
+</video>
+</div>`;
+}else{
+momentsGrid.innerHTML+=`
+<div class="moment-card">
+<img src="${item}">
+</div>`;
+}
+});
+renderPagination();
+}
+
+function renderPagination(){
+pagination.innerHTML=`<button class="page-btn" onclick="prevPage()">Sebelumnya</button>`;
+for(let i=1;i<=10;i++){
+pagination.innerHTML+=`
+<button class="page-btn ${i==currentPage?'active':''}" onclick="goPage(${i})">${i}</button>
+`;
+}
+pagination.innerHTML+=`<button class="page-btn" onclick="nextPage()">Selanjutnya</button>`;
+}
+
+function goPage(p){currentPage=p;loadPage(p);}
+function prevPage(){if(currentPage>1)goPage(--currentPage);}
+function nextPage(){if(currentPage<10)goPage(++currentPage);}
+
+loadPage(1);
+
+/* MUSIC */
+let play=false;
+const musicBtn = document.getElementById("musicBtn");
+const music = document.getElementById("music");
+musicBtn.onclick=function(){
+if(!play){music.play();musicBtn.innerHTML="🔊";play=true;}
+else{music.pause();musicBtn.innerHTML="🎵";play=false;}
+}
+
+const hero = document.querySelector(".hero");
+
+document.addEventListener("mousemove", e=>{
+let x = e.clientX / window.innerWidth;
+let y = e.clientY / window.innerHeight;
+
+hero.style.setProperty('--x', (x * 100) + '%');
+hero.style.setProperty('--y', (y * 100) + '%');
+});
+
+function createSmoke(x, y) {
+  const particle = document.createElement("div");
+  particle.classList.add("smoke-particle");
+
+  const size = Math.random() * 20 + 10;
+
+  particle.style.width = size + "px";
+  particle.style.height = size + "px";
+  particle.style.left = x - size / 2 + "px";
+  particle.style.top = y - size / 2 + "px";
+  particle.style.filter = "blur(8px)";
+
+  document.body.appendChild(particle);
+
+  setTimeout(() => {
+    particle.remove();
+  }, 1000);
+}
+
+window.addEventListener("mousemove", (e) => {
+  createSmoke(e.clientX, e.clientY);
+});
+
+function revealOnScroll(){
+  const reveals = document.querySelectorAll(".reveal");
+
+  reveals.forEach(el=>{
+    const windowHeight = window.innerHeight;
+    const elementTop = el.getBoundingClientRect().top;
+
+    const trigger = 100;
+
+    if(elementTop < windowHeight - trigger){
+      el.classList.add("active");
+    }
+  });
+}
+
+window.addEventListener("scroll", revealOnScroll);
+window.addEventListener("load", revealOnScroll);
+
+/* MINI GAME PENALTY - SCRIPT LENGKAP DENGAN LOMPATAN */
+const keeper = document.getElementById("keeper");
+const keeperImg = document.getElementById("keeperImg");
+const ball = document.getElementById("ball");
+const goalScore = document.getElementById("goalScore");
+
+let score = 0;
+let gameActive = true;
+
+// Ambil semua foto member untuk kiper
+const keeperImgs = members.map(m => m.img);
+
+// Set kiper awal random
+function setRandomKeeper() {
+  const randomImg = keeperImgs[Math.floor(Math.random() * keeperImgs.length)];
+  keeperImg.src = randomImg;
+  keeperImg.alt = "Kiper " + members.find(m => m.img === randomImg)?.nama || "RPL 2026";
+}
+
+setRandomKeeper();
+
+function shoot(direction) {
+  if (!gameActive) return;
+  
+  gameActive = false;
+  
+  const save = ["left", "center", "right"][Math.floor(Math.random() * 3)];
+  
+  // Animasi bola terbang
+  if (direction === "left") {
+    ball.style.left = "25%";
+    ball.style.bottom = "220px";
+  } else if (direction === "center") {
+    ball.style.left = "50%";
+    ball.style.bottom = "220px";
+  } else {
+    ball.style.left = "75%";
+    ball.style.bottom = "220px";
+  }
+  
+  ball.style.transform = "translateX(-50%) rotate(720deg) scale(1.2)";
+  ball.style.boxShadow = "0 0 30px rgba(255,255,255,.8), 0 0 50px rgba(255,165,0,.6)";
+  ball.style.transition = "all 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)";
+
+  // Delay sedikit untuk sinkronisasi lompatan
+  setTimeout(() => {
+    // Animasi kiper LOMPAT
+    keeper.classList.add("jumping");
+    
+    const armLeft = document.querySelector(".keeper-arm-left");
+    const armRight = document.querySelector(".keeper-arm-right");
+    
+    if (save === "left") {
+      keeper.style.left = "25%";
+      armLeft.className = "keeper-arm-left jump-left";
+      armRight.className = "keeper-arm-right jump-right";
+    } else if (save === "center") {
+      keeper.style.left = "50%";
+      armLeft.className = "keeper-arm-left jump-center";
+      armRight.className = "keeper-arm-right jump-center";
+    } else {
+      keeper.style.left = "75%";
+      armLeft.className = "keeper-arm-left jump-left";
+      armRight.className = "keeper-arm-right jump-right";
+    }
+    
+    // Efek kepala kiper (senyum saat save)
+    keeperImg.style.filter = "brightness(1.2) saturate(1.3)";
+    
+  }, 200);
+
+  setTimeout(() => {
+    if (direction !== save) {
+      // GOAL! Kiper gagal lompat tepat
+      score++;
+      goalScore.innerText = score;
+      alert(`⚽ GOOOOL! Skor: ${score}\nGEGEEE CUIII!!!!`);
+      
+      // Efek getaran gawang lebih kuat
+      const goalArea = document.querySelector(".goal-area");
+      goalArea.style.animation = "shake 0.8s";
+    } else {
+      // SAVE! Kiper sukses lompat dan tangkap
+      alert("🧤 HUHH BOT!\nPerfect save! 🔥");
+      
+      // Efek tangkap bola (bola menempel di tangan kiper)
+      ball.style.left = keeper.style.left;
+      ball.style.bottom = "80px";
+      ball.style.transform = "translateX(-50%) rotate(360deg) scale(0.8)";
+      ball.style.boxShadow = "0 0 20px rgba(255,255,255,.6)";
+    }
+
+    // Reset setelah animasi selesai
+    setTimeout(() => {
+      resetGame();
+    }, 1200);
+  }, 900);
+}
+
+function resetGame() {
+  // Reset bola
+  ball.style.left = "50%";
+  ball.style.bottom = "20px";
+  ball.style.transform = "translateX(-50%) rotate(0deg) scale(1)";
+  ball.style.boxShadow = "0 4px 12px rgba(0,0,0,.4)";
+  ball.style.transition = "all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55)";
+  
+  // Reset kiper
+  keeper.classList.remove("jumping");
+  keeper.style.left = "50%";
+  keeper.style.transform = "translateX(-50%) scale(1)";
+  
+  const armLeft = document.querySelector(".keeper-arm-left");
+  const armRight = document.querySelector(".keeper-arm-right");
+  armLeft.style.transform = "rotate(0deg)";
+  armRight.style.transform = "rotate(0deg)";
+  armLeft.className = "keeper-arm-left";
+  armRight.className = "keeper-arm-right";
+  
+  // Reset efek kepala
+  keeperImg.style.filter = "none";
+  
+  // Ganti kiper random baru
+  setRandomKeeper();
+  
+  gameActive = true;
+}
+
+</script>
+
+</body>
+</html>
